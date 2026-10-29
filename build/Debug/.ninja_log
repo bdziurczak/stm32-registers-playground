@@ -1,6 +1,0 @@
-# ninja log v7
-82	587	8148278263342586	CMakeFiles/C0_First.dir/Src/startup_stm32l476xx.S.obj	e4c6b00b15490b30
-41	273	8148320172060159	CMakeFiles/C0_First.dir/Src/main.c.obj	ba9431c6eefd5027
-55	596	8148278263089540	CMakeFiles/C0_First.dir/Src/sysmem.c.obj	f8a5ca28d9da9a05
-39	612	8148278262836771	CMakeFiles/C0_First.dir/Src/syscall.c.obj	de43137aa29a74f1
-274	447	8148320174391821	C0_First.elf	251431cb2ec4c6d8

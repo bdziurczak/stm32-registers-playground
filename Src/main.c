@@ -23,23 +23,36 @@
 #define LD2_ON GPIOA->BSRR = GPIO_BSRR_BS5;
 #define LD2_OFF GPIOA->BSRR = GPIO_BSRR_BR5;
 
-void configureLD2(void);
-void Delay(void);
+//  peripheral clock enable register (RCC_AHB2ENR) to value
+// MSI after reset; 4MHz
+// 1s = 4 000 000 ticks
+// 0,001 = 4 000 ticks
+#define MSECOND (4000000 / 1000)
+
+volatile uint32_t Tick;
+void Delay(uint32_t delayMs);
 
 // PA5 - LD2
-//  peripheral clock enable register (RCC_AHB2ENR) to value
-int main(void) {
-  configureLD2();
+void ConfigureLD2(void);
 
+#define PC13 (1 << 13)
+void ConfigureB1Button(void);
+uint32_t ReadButtonB1(void);
+
+int main(void) {
+  ConfigureLD2();
+  ConfigureB1Button();
+  SysTick_Config(MSECOND);
   for (;;) {
-    LD2_ON;
-    Delay();
-    LD2_OFF;
-    Delay();
+    if (ReadButtonB1()) {
+      LD2_ON;
+    } else {
+      LD2_OFF;
+    }
   }
 }
 
-void configureLD2(void) {
+void ConfigureLD2(void) {
   RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN;
 
   GPIOA->MODER |= GPIO_MODER_MODE5_0;
@@ -51,7 +64,24 @@ void configureLD2(void) {
   GPIOA->PUPDR &= ~(GPIO_PUPDR_PUPD5);
 }
 
-void Delay(void) {
-  for (volatile uint32_t i = 0; i < 99999; i++) {
+void SysTick_Handler(void) { Tick++; }
+
+void Delay(uint32_t delayMs) {
+  uint32_t startTime = Tick;
+  while (Tick < (startTime + delayMs)) {
   }
+}
+
+// PC13 - B1 button
+// 0 - Wciśnięty
+// 1 - Puszczony
+void ConfigureButtonB1(void) {
+  RCC->AHB2ENR |= RCC_AHB2ENR_GPIOCEN;
+  GPIOC->MODER &= ~(GPIO_MODER_MODE13);
+  GPIOC->PUPDR &= ~(GPIO_PUPDR_PUPD13);
+}
+
+uint32_t ReadButtonB1() {
+  uint32_t isPushed = !(GPIOC->IDR & PC13);
+  return isPushed;
 }

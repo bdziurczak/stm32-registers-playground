@@ -1,3 +1,0 @@
-C:/Users/bbbda/Code/STM32/C0_First/build/Debug/CMakeFiles/C0_First.dir
-C:/Users/bbbda/Code/STM32/C0_First/build/Debug/CMakeFiles/edit_cache.dir
-C:/Users/bbbda/Code/STM32/C0_First/build/Debug/CMakeFiles/rebuild_cache.dir
