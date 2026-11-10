@@ -18,36 +18,78 @@
  */
 
 #include "main.h"
-#include "stm32l476xx.h"
 
 #define LD2_ON GPIOA->BSRR = GPIO_BSRR_BS5;
 #define LD2_OFF GPIOA->BSRR = GPIO_BSRR_BR5;
+#define LD2_TOGGLE (GPIOA->ODR ^= GPIO_ODR_OD5);
 
-//  peripheral clock enable register (RCC_AHB2ENR) to value
+#define LD3_ON GPIOA->BSRR = GPIO_BSRR_BS6;
+#define LD3_OFF GPIOA->BSRR = GPIO_BSRR_BR6;
+#define LD3_TOGGLE (GPIOA->ODR ^= GPIO_ODR_OD6);
+
+#define LD4_ON GPIOA->BSRR = GPIO_BSRR_BS7;
+#define LD4_OFF GPIOA->BSRR = GPIO_BSRR_BR7;
+#define LD4_TOGGLE (GPIOA->ODR ^= GPIO_ODR_OD7);
+
+#define LD2_TIMER (500)
+#define LD3_TIMER (2000)
+#define LD4_TIMER (100)
+
 // MSI after reset; 4MHz
 // 1s = 4 000 000 ticks
 // 0,001 = 4 000 ticks
 #define MSECOND (4000000 / 1000)
 
 volatile uint32_t Tick;
-void Delay(uint32_t delayMs);
 
-// PA5 - LD2
-void ConfigureLD2(void);
+uint32_t GetSystemTick();
 
-#define PC13 (1 << 13)
-void ConfigureB1Button(void);
-uint32_t ReadButtonB1(void);
+void ConfigureLD2();
+void ConfigureLD3();
+void ConfigureLD4();
+
+
+// #define PC13 (1 << 13)
+// #define B1_BUTTON_PRESSED (!(GPIOC->IDR & PC13))
+// void ConfigureButtonB1(void);
+
+// uint32_t ReadButtonB1(void);
+// void ButtonUpdateB1(void);
+
+uint32_t Timer_LD2;
+uint32_t Timer_LD3;
+uint32_t Timer_LD4;
+
 
 int main(void) {
-  ConfigureLD2();
-  ConfigureB1Button();
+
   SysTick_Config(MSECOND);
-  for (;;) {
-    if (ReadButtonB1()) {
-      LD2_ON;
-    } else {
-      LD2_OFF;
+
+  ConfigureLD2();
+  ConfigureLD3();
+  ConfigureLD4();
+
+
+  Timer_LD2 = GetSystemTick();
+  Timer_LD3 = GetSystemTick();
+  Timer_LD4 = GetSystemTick();
+
+  while (1) {
+
+    if ((GetSystemTick() - Timer_LD2) > LD2_TIMER) {
+      Timer_LD2 = GetSystemTick();
+      LD2_TOGGLE;
+    }
+
+    if((GetSystemTick() - Timer_LD3) > LD3_TIMER) {
+      Timer_LD3 = GetSystemTick();
+      LD3_TOGGLE;
+    }
+
+    
+    if((GetSystemTick() - Timer_LD4) > LD4_TIMER) {
+      Timer_LD4 = GetSystemTick();
+      LD4_TOGGLE;
     }
   }
 }
@@ -64,24 +106,40 @@ void ConfigureLD2(void) {
   GPIOA->PUPDR &= ~(GPIO_PUPDR_PUPD5);
 }
 
-void SysTick_Handler(void) { Tick++; }
+void ConfigureLD3(void) {
+  // PA6
+  RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN;
 
-void Delay(uint32_t delayMs) {
-  uint32_t startTime = Tick;
-  while (Tick < (startTime + delayMs)) {
-  }
+  GPIOA->MODER |= GPIO_MODER_MODE6_0;
+  GPIOA->MODER &= ~(GPIO_MODER_MODE6_1);
+
+  GPIOA->OTYPER &= ~(GPIO_OTYPER_OT6);
+  GPIOA->OSPEEDR &= ~(GPIO_OSPEEDER_OSPEEDR6);
+
+  GPIOA->PUPDR &= ~(GPIO_PUPDR_PUPD6);
 }
 
+void ConfigureLD4(void) {
+  // PA7
+  RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN;
+
+  GPIOA->MODER |= GPIO_MODER_MODE7_0;
+  GPIOA->MODER &= ~(GPIO_MODER_MODE7_1);
+
+  GPIOA->OTYPER &= ~(GPIO_OTYPER_OT7);
+  GPIOA->OSPEEDR &= ~(GPIO_OSPEEDER_OSPEEDR7);
+
+  GPIOA->PUPDR &= ~(GPIO_PUPDR_PUPD7);
+}
+
+void SysTick_Handler(void) { Tick++; }
+
+uint32_t GetSystemTick() { return Tick; }
 // PC13 - B1 button
 // 0 - Wciśnięty
 // 1 - Puszczony
-void ConfigureButtonB1(void) {
-  RCC->AHB2ENR |= RCC_AHB2ENR_GPIOCEN;
-  GPIOC->MODER &= ~(GPIO_MODER_MODE13);
-  GPIOC->PUPDR &= ~(GPIO_PUPDR_PUPD13);
-}
-
-uint32_t ReadButtonB1() {
-  uint32_t isPushed = !(GPIOC->IDR & PC13);
-  return isPushed;
-}
+// void ConfigureButtonB1(void) {
+//   RCC->AHB2ENR |= RCC_AHB2ENR_GPIOCEN;
+//   GPIOC->MODER &= ~(GPIO_MODER_MODE13);
+//   GPIOC->PUPDR &= ~(GPIO_PUPDR_PUPD13);
+// }
