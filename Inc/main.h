@@ -5,4 +5,6 @@
 #include "stm32l476xx.h"
 #include <stdint.h>
 
+void UART2_Config();
+
 #endif
