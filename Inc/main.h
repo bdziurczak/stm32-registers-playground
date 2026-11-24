@@ -8,7 +8,7 @@
 #define UART2_TIMER 500
 
 volatile uint32_t Tick;
-uint32_t Timer_UART2;
+volatile uint32_t Timer_UART2;
 
 void UART2_Config();
 uint32_t GetSystemTick();
