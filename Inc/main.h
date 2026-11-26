@@ -5,12 +5,17 @@
 #include "stm32l476xx.h"
 #include <stdint.h>
 
-#define UART2_TIMER 500
+// PA5 - LD2
+void ConfigureLED(void);
 
-volatile uint32_t Tick;
-volatile uint32_t Timer_UART2;
+void ConfigureButtonB1(void);
+uint32_t ReadButtonB1(void);
 
 void UART2_Config();
 uint32_t GetSystemTick();
+
+
+uint8_t UART2_GetChar(char *ch);
+void UART2_SendChar(char ch);
 
 #endif
