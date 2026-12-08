@@ -17,5 +17,5 @@ uint32_t GetSystemTick();
 
 uint8_t UART2_GetChar(char *ch);
 void UART2_SendChar(char ch);
-
+void UART2_ConfigureRXNE();
 #endif
