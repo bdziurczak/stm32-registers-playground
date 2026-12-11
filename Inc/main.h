@@ -4,6 +4,7 @@
 #include "stm32l4xx.h"
 #include "stm32l476xx.h"
 #include <stdint.h>
+#include <string.h>
 
 // PA5 - LD2
 void ConfigureLED(void);

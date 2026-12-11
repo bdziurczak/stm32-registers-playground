@@ -1,6 +1,4 @@
 #include "main.h"
-#include "stm32l476xx.h"
-#include <stdint.h>
 
 #define UART2_TIMER 500
 
@@ -17,10 +15,7 @@ uint32_t buffer_index = 0;
 
 void UART2_SendString(char *str);
 
-
-void ConfigureButtonEXTI();
-
-bool isUartSending; 
+int8_t isUartSending;
 
 int main(void) {
   // 1s = 4000000
@@ -28,17 +23,19 @@ int main(void) {
   Timer_UART2 = GetSystemTick();
 
   UART2_Config();
+  UART2_ConfigureRXNE();
   ConfigureLED();
-  ConfigureButtonB1();
-  ConfigureButtonEXTI();
 
   isUartSending = 1;
 
-  char receive_ch;
   while (1) {
-
-     uint8_t status_getchar = UART2_GetChar(&receive_ch);
-
+    if (!isUartSending) {
+      LED_ON;
+      memset(buffer, 0, sizeof(buffer));
+    }
+    // if (isUartSending) {
+    //  uint8_t status_getchar = UART2_GetChar(&receive_ch);
+    // }
     // if (!status_getchar) {
     //   if (receive_ch == '1') {
     //     LED_ON;
@@ -46,11 +43,8 @@ int main(void) {
     //     LED_OFF;
     //   }
     // }
-
   }
 }
-
-
 
 uint8_t UART2_GetChar(char *ch) {
   if (USART2->ISR & USART_ISR_RXNE) {
@@ -58,13 +52,6 @@ uint8_t UART2_GetChar(char *ch) {
     return 0; // Data received
   }
   return 1; // Data not received
-}
-
-void UART2_SendChar(char ch) {
-  Timer_UART2 = GetSystemTick();
-  while (!(USART2->ISR & USART_ISR_TXE)) {
-  }
-  USART2->TDR = ch;
 }
 
 void UART2_SendString(char *str) {
@@ -87,37 +74,6 @@ void ConfigureLED(void) {
   GPIOA->OSPEEDR &= ~(GPIO_OSPEEDER_OSPEEDR6);
 
   GPIOA->PUPDR &= ~(GPIO_PUPDR_PUPD6);
-}
-
-void ConfigureButtonB1(void) {
-  RCC->AHB2ENR |= RCC_AHB2ENR_GPIOCEN;
-  GPIOC->MODER &= ~(GPIO_MODER_MODE13);
-  GPIOC->PUPDR &= ~(GPIO_PUPDR_PUPD13);
-}
-
-void ConfigureButtonEXTI() {
-  RCC->APB2ENR |= RCC_APB2ENR_SYSCFGEN;
-  // SYSCFG_EXTICR4 - there is EXTI4, we want to run it for button connected to
-  // PC13 GPIO
-  SYSCFG->EXTICR[3] |= SYSCFG_EXTICR4_EXTI13_PC; // set on 0010
-  EXTI->IMR1 |= EXTI_IMR1_IM13;                  // unmask interrupt;
-  // falling edge because when pressed button pin changes state from 1 to 0
-  EXTI->FTSR1 |= EXTI_FTSR1_FT13;
-
-  NVIC_SetPriority(EXTI15_10_IRQn, 0);
-  NVIC_EnableIRQ(EXTI15_10_IRQn);
-}
-
-uint32_t ReadButtonB1() {
-  uint32_t isPushed = !(GPIOC->IDR & PC13);
-  return isPushed;
-}
-
-void EXTI15_10_IRQHandler() {
-  if (EXTI->PR1 & EXTI_PR1_PIF13) {
-    EXTI->PR1 |= EXTI_PR1_PIF13; // kasowanie bitu statusowego
-    LED_TOGGLE;
-  }
 }
 
 void UART2_Config() {
@@ -144,7 +100,6 @@ void UART2_Config() {
   USART2->CR1 |= USART_CR1_UE | USART_CR1_TE | USART_CR1_RE; // Enable UART
 }
 
-
 // Przerwanie które mnie ciekawei to USART RXNE z bitem enable control RXNEIE
 void UART2_ConfigureRXNE() {
   USART2->CR1 |= USART_CR1_RXNEIE; // odblokuj przerwanie
@@ -157,10 +112,10 @@ void UART2_ConfigureRXNE() {
 void USART2_IRQHandler() {
   if (USART2->ISR & USART_ISR_RXNE) { // to jest chyba niepotrzebne totalnie
     char fetched = USART2->RDR;
-    
+
     // obsługa '\0'
-    if(!fetched) {
-      isUARTSending = 0;
+    if (!fetched) {
+      isUartSending = 0;
       // wyłącz pobieranie
       return;
     }
