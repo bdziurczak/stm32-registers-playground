@@ -12,11 +12,5 @@ void ConfigureLED(void);
 void ConfigureButtonB1(void);
 uint32_t ReadButtonB1(void);
 
-void UART2_Config();
 uint32_t GetSystemTick();
-
-
-uint8_t UART2_GetChar(char *ch);
-void UART2_SendChar(char ch);
-void UART2_ConfigureRXNE();
 #endif
