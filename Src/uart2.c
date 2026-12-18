@@ -71,7 +71,7 @@ void UART2_HandleIncomingStream(void (*action)(void)) {
       action(); 
     }
 
-    memset(buffer, 0, sizeof(buffer));
+    memset(buffer, 0, buffer_len);
     isUartSending = 1;
     buffer_index = 0;
 }
