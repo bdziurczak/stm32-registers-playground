@@ -32,6 +32,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/files.cmake)
 target_sources(${PROJECT_NAME} PRIVATE
   # User defined sources
   "${CMAKE_CURRENT_SOURCE_DIR}/Src/uart2.c"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Src/led.c"
 )
 
 # Add include directories

@@ -1,0 +1,25 @@
+#include "led.h"
+
+void ConfigureLED() {
+  RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN;
+
+  GPIOA->MODER |= GPIO_MODER_MODE6_0;
+  GPIOA->MODER &= ~(GPIO_MODER_MODE6_1);
+
+  GPIOA->OTYPER &= ~(GPIO_OTYPER_OT6);
+  GPIOA->OSPEEDR &= ~(GPIO_OSPEEDER_OSPEEDR6);
+
+  GPIOA->PUPDR &= ~(GPIO_PUPDR_PUPD6);
+}
+
+void LED_ON() { 
+  GPIOA->BSRR = GPIO_BSRR_BS6; 
+}
+
+void LED_OFF() { 
+  GPIOA->BSRR = GPIO_BSRR_BR6; 
+}
+
+void LED_TOGGLE() { 
+  GPIOA->ODR ^= GPIO_ODR_OD6; 
+}
