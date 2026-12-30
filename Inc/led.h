@@ -7,4 +7,6 @@ void LED_ON();
 void LED_OFF();
 void LED_TOGGLE();
 
+void LED_PwmPinSetup();
+
 #endif

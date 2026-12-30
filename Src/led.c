@@ -1,4 +1,5 @@
 #include "led.h"
+#include "stm32l476xx.h"
 
 void ConfigureLED() {
   RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN;
@@ -22,4 +23,11 @@ void LED_OFF() {
 
 void LED_TOGGLE() { 
   GPIOA->ODR ^= GPIO_ODR_OD6; 
+}
+
+void LED_PwmPinSetup() {
+  // PA6 as PWM TIM3 CH1
+  RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN;
+  GPIOA->MODER = (GPIOA->MODER & ~GPIO_MODER_MODE6) | GPIO_MODER_MODE6_1;
+  GPIOA->AFR[0] |= GPIO_AFRL_AFSEL6_1;
 }
