@@ -31,10 +31,11 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/files.cmake)
 # Add sources to executable/library
 target_sources(${PROJECT_NAME} PRIVATE
   # User defined sources
-  "${CMAKE_CURRENT_SOURCE_DIR}/Src/uart2.c"
-  "${CMAKE_CURRENT_SOURCE_DIR}/Src/led.c"
-  "${CMAKE_CURRENT_SOURCE_DIR}/Src/timer.c"
-  "${CMAKE_CURRENT_SOURCE_DIR}/Src/sys_tick.c"
+  "Src/uart2.c"
+  "Src/led.c"
+  "Src/timer.c"
+  "Src/sys_tick.c"
+  "Src/adc.c"
 )
 
 # Add include directories
